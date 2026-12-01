@@ -1,6 +1,9 @@
 package com.example.sosintervention;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.AdapterView;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.ListView;
@@ -39,14 +42,44 @@ public class MainActivity extends AppCompatActivity {
         adapter = new ExpertAdapter(this, expertsAffiches);
         listView.setAdapter(adapter);
 
-        // kif el utilisateur  yfaskh el CheckBox mathalan
+        // kif el utilisateur yenzel 3ala ligne fl liste
+        listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                // njibou el expert eli enzelna 3lih men l lista eli todhher
+                Expert e = expertsAffiches.get(position);
+
+                // intent explicite: men MainActivity l DetailActivity
+                Intent i = new Intent(MainActivity.this, DetailActivity.class);
+
+                // nab3thou ma3loumat el expert (el clé b initiales mte3ek: ES = Eya Sellini)
+                i.putExtra("ES_EXPERT_NOM", e.getNom());
+                i.putExtra("ES_EXPERT_SPECIALITE", e.getSpecialite());
+                i.putExtra("ES_EXPERT_TARIF", e.getTarifHoraire());
+                i.putExtra("ES_EXPERT_TEL", e.getTelephone());
+                i.putExtra("ES_EXPERT_EMAIL", e.getEmail());
+                i.putExtra("ES_EXPERT_LAT", e.getLatitude());
+                i.putExtra("ES_EXPERT_LON", e.getLongitude());
+                i.putExtra("ES_EXPERT_DISPO", e.isEstDisponible());
+                i.putExtra("ES_EXPERT_ICONE", e.getIconeResId());
+
+                // rang el expert fl lista eli todhher (position tebda men 0 donc +1)
+                i.putExtra("ES_EXPERT_POSITION", position + 1);
+                i.putExtra("ES_EXPERT_TOTAL", expertsAffiches.size());
+
+                startActivity(i);
+            }
+        });
+
+        // kif el utilisateur yconchi wala yfaskh el CheckBox
         cbDispo.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
                 // nfar8ou l lista eli todhher (nafs l'objet, ma na3mlouch new)
                 expertsAffiches.clear();
 
-                // fi souret me el checkbox mch coché, nwaliw nzidou les experts el kol, sinon nzidou eli mawjoudin ma3neha dispo=true
+                // ken el checkbox mch coché, nzidou les experts el kol
+                // sinon nzidou ken eli mawjoudin ma3neha dispo=true
                 for (Expert e : tousLesExperts) {
                     if (!isChecked || e.isEstDisponible()) {
                         expertsAffiches.add(e);
