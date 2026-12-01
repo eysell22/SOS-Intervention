@@ -1,35 +1,65 @@
 package com.example.sosintervention;
 
 import android.os.Bundle;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
+import android.widget.ListView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
-import java.util.ArrayList;   // bech nesta3mlou ArrayList
+import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
 
-    //l lista l kemla mta3 les experts
+    // l lista l kemla mta3 les experts (ma tetbaddelch)
     private ArrayList<Expert> tousLesExperts = new ArrayList<>();
+
+    // l lista eli todhher fl écran (tetbaddel 7asb el filtre)
+    private ArrayList<Expert> expertsAffiches = new ArrayList<>();
+
+    // l adapter na3mlouh mara w7da barka
+    private ExpertAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
 
-        chargerExperts();   // n3amrou l lista
+        // norbtou les composants eli fl activity_main.xml
+        CheckBox cbDispo = findViewById(R.id.cbDispo);
+        ListView listView = findViewById(R.id.listView);
+
+        // n3amrou l lista el kol bel 12 experts
+        chargerExperts();
+
+        // mellowl nokhdhou l lista kemla
+        expertsAffiches.addAll(tousLesExperts);
+
+        // na3mlou l adapter mara w7da w norbtouh bel ListView
+        adapter = new ExpertAdapter(this, expertsAffiches);
+        listView.setAdapter(adapter);
+
+        // kif el utilisateur  yfaskh el CheckBox mathalan
+        cbDispo.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                // nfar8ou l lista eli todhher (nafs l'objet, ma na3mlouch new)
+                expertsAffiches.clear();
+
+                // fi souret me el checkbox mch coché, nwaliw nzidou les experts el kol, sinon nzidou eli mawjoudin ma3neha dispo=true
+                for (Expert e : tousLesExperts) {
+                    if (!isChecked || e.isEstDisponible()) {
+                        expertsAffiches.add(e);
+                    }
+                }
+
+                // n9olou l adapter eli l lista tbaddlet bech ynadhem men jdid
+                adapter.notifyDataSetChanged();
+            }
+        });
     }
 
-   //el méthode eli t3ammer el lista b 12 experts
+    // el méthode eli t3ammer el lista b 12 experts
     private void chargerExperts() {
         // Expert(nom, specialite, tarif, tel, email, latitude, longitude, disponible, icone)
 
@@ -46,9 +76,9 @@ public class MainActivity extends AppCompatActivity {
         tousLesExperts.add(new Expert("Nadia Gharbi", "Climatisation", 70, "27888999", "nadia@gmail.com", 36.4513, 10.7357, false, R.drawable.ic_clim));
         tousLesExperts.add(new Expert("Mehdi Karoui", "Electricien", 60, "28999000", "mehdi@gmail.com", 35.7643, 10.8113, false, R.drawable.ic_electricien));
 
-        // --- eli ma3andhomch wa9t ama soum 5edmethom 50 wala a9all  ---
+        // --- eli ma3andhomch wa9t ama soum 5edmethom 50 wala a9all ---
         tousLesExperts.add(new Expert("Mouna Jlassi", "Reparateur machine a cafe", 30, "99000111", "mouna@gmail.com", 36.8499, 10.2750, false, R.drawable.ic_cafe));
-        tousLesExperts.add(new Expert("Hichem Ayari", "Serrurier", 50, "20123456", "hichem@gmail.com", 37.2746, 9.8690, false, R.drawable.ic_serrurier)); // 50 9ad9ad=> ma todhhorch gris
+        tousLesExperts.add(new Expert("Hichem Ayari", "Serrurier", 50, "20123456", "hichem@gmail.com", 37.2746, 9.8690, false, R.drawable.ic_serrurier)); // 50 9ad9ad => ma todhhorch gris
         tousLesExperts.add(new Expert("Ines Khelifi", "Climatisation", 48, "58234567", "ines@gmail.com", 36.7531, 10.2189, false, R.drawable.ic_clim));
     }
 }
